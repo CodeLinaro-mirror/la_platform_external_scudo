@@ -139,19 +139,23 @@ struct HostConfig {
   template <typename Config> using SecondaryT = MapAllocator<Config>;
 };
 
-struct AndroidNormalConfig {
+struct AndroidCommonConfig {
 #if defined(__aarch64__)
   static const bool MaySupportMemoryTagging = true;
 #else
   static const bool MaySupportMemoryTagging = false;
 #endif
+
   // Compile out all of the quarantine code since it's not actually used.
   static const bool QuarantineDisabled = true;
+
   // Disable all type/size/alignment checks.
   static const bool AbortOnDeallocTypeMismatch = false;
   static const bool AbortOnDeallocSizeMismatch = false;
   static const bool AbortOnDeallocAlignmentMismatch = false;
+};
 
+struct AndroidNormalConfig : public AndroidCommonConfig {
   template <class A>
 #if defined(MALLOC_SCUDO_TSDS_MAX)
   using TSDRegistryT = TSDRegistrySharedT<A, 8U, 8U>;
@@ -203,19 +207,7 @@ struct AndroidNormalConfig {
   template <typename Config> using SecondaryT = MapAllocator<Config>;
 };
 
-struct AndroidLowMemoryConfig {
-#if defined(__aarch64__)
-  static const bool MaySupportMemoryTagging = true;
-#else
-  static const bool MaySupportMemoryTagging = false;
-#endif
-  // Compile out all of the quarantine code since it's not actually used.
-  static const bool QuarantineDisabled = true;
-  // Disable all type/size/alignment checks.
-  static const bool AbortOnDeallocTypeMismatch = false;
-  static const bool AbortOnDeallocSizeMismatch = false;
-  static const bool AbortOnDeallocAlignmentMismatch = false;
-
+struct AndroidLowMemoryConfig : public AndroidCommonConfig {
   template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 1U, 1U>;
 
   struct Primary {
