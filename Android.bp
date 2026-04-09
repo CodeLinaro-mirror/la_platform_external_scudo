@@ -149,6 +149,7 @@ cc_defaults {
         "standalone/report_linux.cpp",
         "standalone/string_utils.cpp",
         "standalone/timing.cpp",
+        "standalone/wrappers_c.cpp",
     ],
     arch: {
         arm: {
@@ -181,7 +182,6 @@ cc_defaults {
                 "libc_headers",
                 "bionic_libc_platform_headers",
             ],
-            srcs: ["standalone/wrappers_c_bionic.cpp"],
             cflags: [
                 "-D_BIONIC=1",
 
@@ -200,9 +200,6 @@ cc_defaults {
         },
         native_bridge: {
             cflags: ["-DSCUDO_DISABLE_TBI"],
-        },
-        host: {
-            srcs: ["standalone/wrappers_c.cpp"],
         },
     },
 }

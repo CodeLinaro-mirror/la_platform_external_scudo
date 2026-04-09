@@ -269,4 +269,7 @@ typedef HostConfig Config;
 
 typedef Config DefaultConfig;
 
+// Use this prefix for all C wrapper functions.
+#define SCUDO_PREFIX_NAME scudo_
+
 } // namespace scudo
