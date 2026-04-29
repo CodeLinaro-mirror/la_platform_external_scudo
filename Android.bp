@@ -243,6 +243,11 @@ cc_library {
 cc_library_static {
     name: "libscudo_for_testing",
     defaults: ["libscudo_defaults"],
+
+    // Coverage is disabled in libscudo_defaults to reduce the overhead in
+    // instrumented builds.  Override it here to enable coverage collection in
+    // unit tests.
+    native_coverage: true,
     cflags: [
         "-DSCUDO_DEBUG=1",
     ],
