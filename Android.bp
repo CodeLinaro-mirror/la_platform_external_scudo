@@ -341,9 +341,10 @@ cc_test {
 
 cc_fuzz {
     name: "scudo_get_error_info_fuzzer",
+    defaults: ["scudo_config_defaults"],
     host_supported: true,
     compile_multilib: "64",
-    static_libs: ["libscudo"],
+    static_libs: ["libscudo_for_testing"],
     include_dirs: [
         "external/scudo/standalone",
         "external/scudo/standalone/include",
@@ -352,6 +353,21 @@ cc_fuzz {
         "-Wno-unneeded-internal-declaration",
     ],
     srcs: ["standalone/fuzz/get_error_info_fuzzer.cpp"],
+    fuzz_config: {
+        componentid: 87896,
+    },
+}
+
+cc_fuzz {
+    name: "scudo_allocator_fuzzer",
+    defaults: ["scudo_config_defaults"],
+    host_supported: true,
+    static_libs: ["libscudo_for_testing"],
+    include_dirs: [
+        "external/scudo/standalone",
+        "external/scudo/standalone/include",
+    ],
+    srcs: ["standalone/fuzz/allocator_fuzzer.cpp"],
     fuzz_config: {
         componentid: 87896,
     },
