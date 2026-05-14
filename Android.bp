@@ -354,7 +354,11 @@ cc_fuzz {
     ],
     srcs: ["standalone/fuzz/get_error_info_fuzzer.cpp"],
     fuzz_config: {
-        componentid: 87896,
+        componentid: 1256030,
+        users: "multi_user",
+        fuzzed_code_usage: "shipped",
+        vector: "local_no_privileges_required",
+        service_privilege: "nsi",
     },
 }
 
@@ -369,7 +373,11 @@ cc_fuzz {
     ],
     srcs: ["standalone/fuzz/allocator_fuzzer.cpp"],
     fuzz_config: {
-        componentid: 87896,
+        componentid: 1256030,
+        users: "multi_user",
+        fuzzed_code_usage: "shipped",
+        vector: "local_no_privileges_required",
+        service_privilege: "nsi",
     },
 }
 
