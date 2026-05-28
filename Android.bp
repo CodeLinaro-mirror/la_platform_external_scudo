@@ -134,6 +134,9 @@ cc_defaults {
     include_dirs: [
         "external/scudo/standalone/include",
     ],
+    export_include_dirs: [
+        "standalone/include",
+    ],
 
     srcs: [
         "standalone/checksum.cpp",
