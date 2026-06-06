@@ -81,6 +81,9 @@ cc_defaults {
         malloc_low_memory: {
             cflags: ["-DSCUDO_LOW_MEMORY"],
         },
+        malloc_scudo_tsds_max: {
+            cflags: ["-DMALLOC_SCUDO_TSDS_MAX"],
+        },
     },
 }
 
@@ -131,6 +134,9 @@ cc_defaults {
     include_dirs: [
         "external/scudo/standalone/include",
     ],
+    export_include_dirs: [
+        "standalone/include",
+    ],
 
     srcs: [
         "standalone/checksum.cpp",
@@ -146,6 +152,7 @@ cc_defaults {
         "standalone/report_linux.cpp",
         "standalone/string_utils.cpp",
         "standalone/timing.cpp",
+        "standalone/wrappers_c.cpp",
     ],
     arch: {
         arm: {
@@ -178,7 +185,6 @@ cc_defaults {
                 "libc_headers",
                 "bionic_libc_platform_headers",
             ],
-            srcs: ["standalone/wrappers_c_bionic.cpp"],
             cflags: [
                 "-D_BIONIC=1",
 
@@ -197,9 +203,6 @@ cc_defaults {
         },
         native_bridge: {
             cflags: ["-DSCUDO_DISABLE_TBI"],
-        },
-        host: {
-            srcs: ["standalone/wrappers_c.cpp"],
         },
     },
 }
@@ -224,15 +227,30 @@ cc_library {
                 enabled: true,
             },
         },
+        bionic: {
+            cflags: [
+                // Only enable tracing for the libc part of the library.
+                "-DSCUDO_ENABLE_TRACING",
+            ],
+            include_dirs: [
+                "bionic/libc",
+            ],
+        },
     },
     apex_available: [
         "com.android.runtime",
+        "//apex_available:platform",
     ],
 }
 
 cc_library_static {
     name: "libscudo_for_testing",
     defaults: ["libscudo_defaults"],
+
+    // Coverage is disabled in libscudo_defaults to reduce the overhead in
+    // instrumented builds.  Override it here to enable coverage collection in
+    // unit tests.
+    native_coverage: true,
     cflags: [
         "-DSCUDO_DEBUG=1",
     ],
@@ -326,9 +344,10 @@ cc_test {
 
 cc_fuzz {
     name: "scudo_get_error_info_fuzzer",
+    defaults: ["scudo_config_defaults"],
     host_supported: true,
     compile_multilib: "64",
-    static_libs: ["libscudo"],
+    static_libs: ["libscudo_for_testing"],
     include_dirs: [
         "external/scudo/standalone",
         "external/scudo/standalone/include",
@@ -338,7 +357,30 @@ cc_fuzz {
     ],
     srcs: ["standalone/fuzz/get_error_info_fuzzer.cpp"],
     fuzz_config: {
-        componentid: 87896,
+        componentid: 1256030,
+        users: "multi_user",
+        fuzzed_code_usage: "shipped",
+        vector: "local_no_privileges_required",
+        service_privilege: "nsi",
+    },
+}
+
+cc_fuzz {
+    name: "scudo_allocator_fuzzer",
+    defaults: ["scudo_config_defaults"],
+    host_supported: true,
+    static_libs: ["libscudo_for_testing"],
+    include_dirs: [
+        "external/scudo/standalone",
+        "external/scudo/standalone/include",
+    ],
+    srcs: ["standalone/fuzz/allocator_fuzzer.cpp"],
+    fuzz_config: {
+        componentid: 1256030,
+        users: "multi_user",
+        fuzzed_code_usage: "shipped",
+        vector: "local_no_privileges_required",
+        service_privilege: "nsi",
     },
 }
 
@@ -385,6 +427,9 @@ cc_defaults {
     product_variables: {
         malloc_low_memory: {
             cflags: ["-DSCUDO_LOW_MEMORY_CHECK"],
+        },
+        malloc_scudo_tsds_max: {
+            cflags: ["-DMALLOC_SCUDO_TSDS_MAX"],
         },
     },
 }

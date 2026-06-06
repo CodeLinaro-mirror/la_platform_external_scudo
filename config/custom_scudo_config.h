@@ -88,6 +88,10 @@ struct HostConfig {
   static const bool MaySupportMemoryTagging = false;
   // Compile out all of the quarantine code since it's not actually used.
   static const bool QuarantineDisabled = true;
+  // Disable all type/size/alignment checks.
+  static const bool AbortOnDeallocTypeMismatch = false;
+  static const bool AbortOnDeallocSizeMismatch = false;
+  static const bool AbortOnDeallocAlignmentMismatch = false;
 
   template <class A> using TSDRegistryT = TSDRegistryExT<A>; // Exclusive TSD
 
@@ -135,17 +139,30 @@ struct HostConfig {
   template <typename Config> using SecondaryT = MapAllocator<Config>;
 };
 
-struct AndroidNormalConfig {
+struct AndroidCommonConfig {
+  static const bool ExactUsableSize = false;
 #if defined(__aarch64__)
   static const bool MaySupportMemoryTagging = true;
 #else
   static const bool MaySupportMemoryTagging = false;
 #endif
+
   // Compile out all of the quarantine code since it's not actually used.
   static const bool QuarantineDisabled = true;
 
+  // Disable all type/size/alignment checks.
+  static const bool AbortOnDeallocTypeMismatch = false;
+  static const bool AbortOnDeallocSizeMismatch = false;
+  static const bool AbortOnDeallocAlignmentMismatch = false;
+};
+
+struct AndroidNormalConfig : public AndroidCommonConfig {
   template <class A>
+#if defined(MALLOC_SCUDO_TSDS_MAX)
+  using TSDRegistryT = TSDRegistrySharedT<A, 8U, 8U>;
+#else
   using TSDRegistryT = TSDRegistrySharedT<A, 8U, 2U>; // Shared, max 8 TSDs.
+#endif
 
   struct Primary {
     using SizeClassMap = AndroidNormalSizeClassMap;
@@ -191,15 +208,7 @@ struct AndroidNormalConfig {
   template <typename Config> using SecondaryT = MapAllocator<Config>;
 };
 
-struct AndroidLowMemoryConfig {
-#if defined(__aarch64__)
-  static const bool MaySupportMemoryTagging = true;
-#else
-  static const bool MaySupportMemoryTagging = false;
-#endif
-  // Compile out all of the quarantine code since it's not actually used.
-  static const bool QuarantineDisabled = true;
-
+struct AndroidLowMemoryConfig : public AndroidCommonConfig {
   template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 1U, 1U>;
 
   struct Primary {
@@ -260,5 +269,8 @@ typedef HostConfig Config;
 #endif
 
 typedef Config DefaultConfig;
+
+// Use this prefix for all C wrapper functions.
+#define SCUDO_PREFIX_NAME scudo_
 
 } // namespace scudo
