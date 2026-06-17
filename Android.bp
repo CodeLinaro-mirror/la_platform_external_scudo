@@ -330,6 +330,13 @@ cc_test {
     // These are wrapper tests, disable the host tests since they would run
     // against glibc.
     host_supported: false,
+
+    // Disable on hwasan since it uses its own allocator.
+    enabled: select(soong_config_variable("ANDROID", "HWASAN_ENABLED"), {
+        true: false,
+        default: true,
+    }),
+
     cflags: [
         // Do not optimize the test code to avoid removing a call that is being
         // tested.
