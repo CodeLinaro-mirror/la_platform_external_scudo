@@ -350,29 +350,6 @@ cc_test {
 }
 
 cc_fuzz {
-    name: "scudo_get_error_info_fuzzer",
-    defaults: ["scudo_config_defaults"],
-    host_supported: true,
-    compile_multilib: "64",
-    static_libs: ["libscudo_for_testing"],
-    include_dirs: [
-        "external/scudo/standalone",
-        "external/scudo/standalone/include",
-    ],
-    cflags: [
-        "-Wno-unneeded-internal-declaration",
-    ],
-    srcs: ["standalone/fuzz/get_error_info_fuzzer.cpp"],
-    fuzz_config: {
-        componentid: 1256030,
-        users: "multi_user",
-        fuzzed_code_usage: "shipped",
-        vector: "local_no_privileges_required",
-        service_privilege: "nsi",
-    },
-}
-
-cc_fuzz {
     name: "scudo_allocator_fuzzer",
     defaults: ["scudo_config_defaults"],
     host_supported: true,
