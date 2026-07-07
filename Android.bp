@@ -326,11 +326,8 @@ cc_test {
     // against glibc.
     host_supported: false,
 
-    // Disable on hwasan since it uses its own allocator.
-    enabled: select(soong_config_variable("ANDROID", "HWASAN_ENABLED"), {
-        true: false,
-        default: true,
-    }),
+    // Use our own main to prevent running on devices not running scudo.
+    gtest: false,
 
     cflags: [
         // Do not optimize the test code to avoid removing a call that is being
@@ -338,7 +335,13 @@ cc_test {
         "-O0",
         "-Wno-mismatched-new-delete",
     ],
+    static_libs: [
+        "libbase",
+        "liblog",
+        "libgtest_isolated",
+    ],
     srcs: [
+        "android/src/scudo_wrappers_gtest_main.cpp",
         "standalone/tests/wrappers_c_test.cpp",
         "standalone/tests/wrappers_cpp_test.cpp",
     ],
