@@ -96,9 +96,6 @@ struct HostConfig {
   template <class A> using TSDRegistryT = TSDRegistryExT<A>; // Exclusive TSD
 
   struct Primary {
-    // Enable condition variables
-    using ConditionVariableT = ConditionVariableLinux;
-
     using SizeClassMap = AndroidNormalSizeClassMap;
 #if SCUDO_CAN_USE_PRIMARY64
     static const uptr RegionSizeLog = 30U;
@@ -168,9 +165,6 @@ struct AndroidNormalConfig : public AndroidCommonConfig {
 #endif
 
   struct Primary {
-    // Enable condition variables
-    using ConditionVariableT = ConditionVariableLinux;
-
     using SizeClassMap = AndroidNormalSizeClassMap;
 #if SCUDO_CAN_USE_PRIMARY64
     static const uptr RegionSizeLog = 28U;
@@ -218,9 +212,6 @@ struct AndroidLowMemoryConfig : public AndroidCommonConfig {
   template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 1U, 1U>;
 
   struct Primary {
-    // Enable condition variables
-    using ConditionVariableT = ConditionVariableLinux;
-
     // Use the same size class map as the normal config.
     using SizeClassMap = AndroidNormalSizeClassMap;
 #if SCUDO_CAN_USE_PRIMARY64
