@@ -154,6 +154,12 @@ cc_defaults {
         "standalone/timing.cpp",
         "standalone/wrappers_c.cpp",
     ],
+
+    extra_include_dir_deps: [
+        // #included by combined.h
+        "standalone/allocator_config.def",
+    ],
+
     arch: {
         arm: {
             cflags: ["-mcrc"],
